@@ -1,0 +1,291 @@
+html, body { height:100%; margin:0; background:#f0e5d1; }
+body { display:flex; align-items:center; justify-content:center; font-family:Georgia, serif; }
+
+/* 16:9 stage that always fits the screen */
+.stage {
+  position:relative;
+  flex:none;                                  /* stops the flexbox from squeezing it */
+  width:min(100vw, calc(100vh * 16 / 9));
+  height:min(100vh, calc(100vw * 9 / 16));    /* height is set explicitly, so it is always 16:9 */
+  overflow:hidden;
+  background:url("images/phone.png") center/100% 100% no-repeat;
+}
+/* Only show the cover when the website first loads */
+.stage {
+  display: none;
+}
+
+#cover {
+  display: block;
+}
+/* ---------- SLIDE 1 ---------- */
+/* START button: change left/top/width/rotate to nudge it */
+#start {
+  position:absolute;
+  left:51.6%; top:85%; width:31.5%;
+  transform:translate(-50%,-50%) rotate(-9.5deg);
+  border:0; background:none; padding:0; cursor:pointer;
+  transition:transform .15s, filter .15s;
+}
+#start img { width:100%; display:block; }
+#start:hover  { filter:drop-shadow(0 0 14px #ff8fc8) brightness(1.05);
+                transform:translate(-50%,-50%) rotate(-9.5deg) scale(1.04); }
+#start:active { filter:brightness(.92);
+                transform:translate(-50%,-50%) rotate(-9.5deg) scale(.95); }
+
+/* ---------- SLIDE 2 + 3 ---------- */
+#scene2 { display:none; background:#fff; }   /* white behind the wipe frames */
+#scene2.out { opacity:0; transition:opacity .6s; }   /* fades out before scene 4 */
+
+.layer {
+  position:absolute; left:0; top:0;
+  width:100%; height:100%;
+  object-fit:fill;                            /* matches the stage exactly, with no crop or zoom */
+  pointer-events:none;
+}
+
+#p1.fade, #p2.fade, #notifs.fade { opacity:0; transition:opacity .5s; }
+.layer.fade { opacity:0; transition:opacity .5s; }          /* any text layer can fade out */
+
+/* paragraph 2: translateY moves it down, scale resizes it */
+#p2 { transform:translateY(0%) scale(.85); transform-origin:top center; }
+
+/* paragraph 3: sits on the blank lower part of the phone screen; tune these two numbers */
+#p3 { transform:translateY(-2%) scale(.75); transform-origin:top center; }
+
+/* ---------- NEXT BUTTONS (shared) ---------- */
+.next {
+  position:absolute; left:50%; top:94%; width:22%;
+  transform:translate(-50%,-50%);
+  border:0; background:none; padding:0; cursor:pointer;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s, transform .15s, filter .15s;
+}
+#nextBtn { top:86%; }                         /* the first one sits a bit higher */
+.next.show { opacity:1; pointer-events:auto; }
+.next img  { width:100%; display:block; }
+.next.show:hover  { filter:drop-shadow(0 0 14px #ff8fc8) brightness(1.05);
+                    transform:translate(-50%,-50%) scale(1.04); }
+.next.show:active { transform:translate(-50%,-50%) scale(.95); }
+
+/* upper-right version of the Next button: change right/top/width to nudge it */
+.next.tr { left:auto; right:3%; top:10%; width:16%; transform:translate(0,-50%); }
+.next.tr.show:hover  { transform:translate(0,-50%) scale(1.04); }
+.next.tr.show:active { transform:translate(0,-50%) scale(.95); }
+#nextBtn7 { top:16%; }                        /* a bit lower, so it clears the wide paragraph 17 */
+
+/* middle-right version (used on the bench pictures and the discussion pictures) */
+.next.mr { left:auto; right:3%; top:32%; width:16%; transform:translate(0,-50%); }
+.next.mr.show:hover  { transform:translate(0,-50%) scale(1.04); }
+.next.mr.show:active { transform:translate(0,-50%) scale(.95); }
+
+/* left-margin version (used under paragraph 9 on image5): change left/top to nudge it */
+/* Next under paragraph 9.2, on the right */
+.next.ml { left:80%; top:56%; width:16%; }
+#nextBtn11 { left:80%; top:56%; width:16%; }
+
+/* comments pages: Next always on the right (an ID rule beats the class rules) */
+#nextBtn14, #nextBtn15 {
+  left:auto; right:3%; top:32%; width:16%;
+  transform:translate(0,-50%);
+}
+#nextBtn14.show:hover, #nextBtn15.show:hover  { transform:translate(0,-50%) scale(1.04); }
+#nextBtn14.show:active, #nextBtn15.show:active { transform:translate(0,-50%) scale(.95); }
+
+/* ---------- BACK BUTTON (lowermost left corner) ---------- */
+/* change left/bottom/width to nudge it */
+.back {
+  position:absolute; left:2%; bottom:3%; width:12%;
+  border:0; background:none; padding:0; cursor:pointer;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s, transform .15s, filter .15s;
+}
+.back.show { opacity:1; pointer-events:auto; }
+.back img  { width:100%; display:block; }
+.back.show:hover  { filter:drop-shadow(0 0 14px #ff8fc8) brightness(1.05); transform:scale(1.04); }
+.back.show:active { transform:scale(.95); }
+
+/* ---------- SLIDE 4 ---------- */
+#scene4 { display:none; background:#fff; }
+#scene4.in  { animation:sceneIn  .7s ease both; }
+#scene4.out { animation:sceneOut .6s ease both; }
+@keyframes sceneIn  { from { opacity:0; } to { opacity:1; } }
+@keyframes sceneOut { from { opacity:1; } to { opacity:0; } }
+
+/* paragraph 4 sits over the artwork, so it gets a soft white glow for readability */
+#p4 {
+  transform:scale(.85); transform-origin:top center;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fff);
+}
+/* paragraph 5: upper left. Scale from the top-left corner so it stays in the corner */
+#p5 { transform:scale(.9); transform-origin:top left; }
+
+/* "An ordinary evening" cover: fades in quickly, dissolves out slowly */
+#passage { opacity:0; transition:opacity 1.6s ease; }
+#passage.on { opacity:1; transition:opacity .8s ease; }
+
+/* ---------- SLIDE 5: phone + chat (also paragraphs 17 / 18 and the choices) ---------- */
+#scene5 { display:none; background:#fff; }
+#scene5.in  { animation:sceneIn  .7s ease both; }
+#scene5.out { animation:sceneOut .6s ease both; }
+
+/* phone2 is a square image: fit it to the stage height and center it */
+#phone2, #phone3 {
+  position:absolute; left:50%; top:0;
+  height:100%; width:auto;
+  transform:translateX(-50%);
+  pointer-events:none;
+}
+
+/* paragraphs 6, 17 and 18 share the same spot at the top of the phone page */
+#p6, #p17, #p18 {
+  transform:scale(.85); transform-origin:top center;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fff);
+}
+#p6.fade, #p17.fade { opacity:0; transition:opacity .5s; }
+
+/* the two choice buttons sit left and right of the phone, so the chats stay visible.
+   The button art is a square image with the button in its upper part, so each
+   button crops the image down to just the pink pill */
+.choice {
+  position:absolute; display:block;
+  width:28%; aspect-ratio:1080 / 335;
+  overflow:hidden;
+  border:0; background:none; padding:0; cursor:pointer;
+  opacity:0; pointer-events:none;
+  transition:opacity .6s, transform .15s, filter .15s;
+}
+.choice img { display:block; width:100%; margin-top:-8.333%; }
+.choice.c1 { left:2%;  top:42%; }                 /* Think about Arin's experience */
+.choice.c2 { left:70%; top:42%; }                 /* Continue reading the discussion */
+.choice.show { opacity:1; pointer-events:auto; }
+.choice.show:hover  { filter:drop-shadow(0 0 14px #ff8fc8) brightness(1.05); transform:scale(1.04); }
+.choice.show:active { transform:scale(.95); }
+
+/* each chat / comment image is a full-size layer; --t (set in the JS) shrinks and places it */
+.msg {
+  position:absolute; left:0; top:0;
+  width:100%; height:100%;
+  object-fit:fill; pointer-events:none;
+  transform-origin:center;
+  transform:var(--t);
+  animation:msgIn .45s ease both;
+}
+@keyframes msgIn {
+  from { opacity:0; transform:translateY(3%) var(--t); }
+  to   { opacity:1; transform:var(--t); }
+}
+
+/* ---------- SLIDE 7: Arin's thoughts (bench pictures) ---------- */
+#scene7 { display:none; background:#fff; }
+#scene7.in { animation:sceneIn .7s ease both; }
+
+/* image4 sits on top of image3 and fades in */
+#bg7b { opacity:0; transition:opacity 1.2s ease; }
+#bg7b.on { opacity:1; }
+
+#p7.fade { opacity:0; transition:opacity .5s; }
+/* paragraph 7 (top-left) and paragraph 8 (top-center): tune scale/translateY here if needed */
+#p7 { transform:scale(1); transform-origin:top left; }
+#p8 { transform:scale(1); transform-origin:top center; }
+
+/* passage3 cover: fades in quickly, dissolves out slowly (same as passage2) */
+#passage3 { opacity:0; transition:opacity 1.6s ease; }
+#passage3.on { opacity:1; transition:opacity .8s ease; }
+
+/* ---------- SLIDE 8: THE DISCUSSION (image8, image5, image6, image7) ---------- */
+#scene8 { display:none; background:#f0e5d1; }
+#scene8.in  { animation:sceneIn  .7s ease both; }
+#scene8.out { animation:sceneOut .6s ease both; }
+
+/* dbB sits on top of dbA and fades in, then dbA takes over (that is how the pictures crossfade) */
+#dbB { opacity:0; transition:opacity .9s ease; }
+#dbB.on { opacity:1; }
+#dbB.instant { transition:none; }
+
+/* paragraphs 9.1, 9.2, 10 and 11 are placed exactly as they were designed (no scale or move).
+   If one needs adjusting, add transform here, for example: #p91 { transform:scale(.9); } */
+#p91, #p92, #p10, #p11 { }
+
+/* passage4 cover: fades in quickly, dissolves out slowly (same as the other passages) */
+#passage4 { opacity:0; transition:opacity 1.6s ease; }
+#passage4.on { opacity:1; transition:opacity .8s ease; }
+
+/* ---------- SLIDE 9: comments on the phone ---------- */
+#scene9 { display:none; background:#fff; }
+#scene9.in { animation:sceneIn .7s ease both; }
+
+/* paragraphs 12 to 15.2: top of the phone page, same look as paragraph 6 */
+#p12, #p13, #p14, #p15, #p152 {
+  transform:scale(.8); transform-origin:top center;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fff);
+}
+/* paragraph 16 has three lines, so it is a bit smaller to stay above the screen */
+#p16 {
+  transform:scale(.65); transform-origin:top center;
+  filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px #fff);
+}
+
+/* notifications popping on the phone */
+.notif {
+  position:absolute; transform:translate(-50%,-50%);
+  animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;
+}
+.notif.ph {                                   /* placeholder until your art exists */
+  aspect-ratio:5/1; background:#fff; border-radius:12px;
+  box-shadow:0 2px 8px #0003;
+}
+@keyframes pop {
+  from { opacity:0; transform:translate(-50%,-80%) scale(.7); }
+  to   { opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+
+/* ---------- SLIDE 10: Arin at the desk, then Sam's message ---------- */
+#scene10 { display:none; background:#fff; }
+#scene10.in  { animation:sceneIn  .7s ease both; }
+#scene10.out { animation:sceneOut .6s ease both; }
+
+/* the comments scene needs a fade-out now that it leads somewhere */
+#scene9.out { animation:sceneOut .6s ease both; }
+
+/* image10 fades in on top of image9 */
+#bg10b { opacity:0; transition:opacity 1.2s ease; }
+#bg10b.on { opacity:1; }
+
+/* paragraphs 19 and 20 are placed exactly as designed (no scale or move).
+   19 = "A message from Sam appears." on the phone, 20 = "Arin puts her phone down..." */
+#p19, #p20 { }
+
+/* Sam's notification: a full-frame picture, sits above the phone on the desk */
+#notifSam .notif { z-index:2; }
+
+/* the two reply buttons: side by side, upper right (same cropping as the other choice buttons) */
+.choice.c3 { left:57%; top:24.5%; width:20%; }   /* Say she's fine and change the subject */
+.choice.c4 { left:79%; top:24.5%; width:20%; }   /* Tell Sam how she feels */
+
+/* ---------- NEW SLIDE 11: THE ENDING (image11 to image17) ---------- */
+#scene11 { display:none; background:#fff; }
+#scene11.in  { animation:sceneIn  .7s ease both; }
+#scene11.out { animation:sceneOut .6s ease both; }
+
+/* dcB sits on top of dcA and fades in, then dcA takes over (same crossfade as slide 8) */
+#dcB { opacity:0; transition:opacity .9s ease; }
+#dcB.on { opacity:1; }
+#dcB.instant { transition:none; }
+
+/* paragraphs 21 to 27 are placed exactly as they were designed (no scale or move).
+   If one needs adjusting, add transform here, for example: #p23 { transform:scale(.9); transform-origin:top left; } */
+#p21, #p22, #p23, #p24, #p25, #p26, #p27 { }
+
+/* the three buttons under paragraph 23 (image13): stacked in the left half, clear of Arin.
+   Change left/top/width to nudge them. */
+.choice.c5 { left:4%; top:39.5%; width:26%; }    /* Document the harassment and report it */
+.choice.c6 { left:4%; top:55.3%; width:26%; }    /* Delete the post and step away */
+.choice.c7 { left:4%; top:71.1%; width:26%; }    /* Respond and challenge the comments */
+
+/* the report button art sits a little higher in its square than the others */
+.choice.rep img { margin-top:-5.1%; }
+
+/* Reflection / Read again: upper right. Their art is centred in the square, so they crop lower down */
+.choice.c8 { left:auto; right:3%; top:3%; width:18%; }
+.choice.mid img { margin-top:-33.8%; }
