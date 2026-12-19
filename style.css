@@ -8,7 +8,7 @@ body { display:flex; align-items:center; justify-content:center; font-family:Geo
   width:min(100vw, calc(100vh * 16 / 9));
   height:min(100vh, calc(100vw * 9 / 16));    /* height is set explicitly, so it is always 16:9 */
   overflow:hidden;
-  background:url("images/phone.png") center/100% 100% no-repeat;
+  background:url("phone.png") center/100% 100% no-repeat;
 }
 /* Only show the cover when the website first loads */
 .stage {
